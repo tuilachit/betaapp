@@ -12,6 +12,9 @@ REASI_GOOGLE_URL_SCHEME =
 REASI_AUTH_REDIRECT_URL = ai.reasi.ios:/$()/auth/callback
 REASI_APP_URL_SCHEME = ai.reasi.ios
 REASI_ENABLE_APPLE_AUTH = YES
+// Reasi 1.0 launches free. Turn on together with the server's REASI_PRO_ENABLED,
+// once the Paid Apps Agreement is active and the subscriptions are approved.
+REASI_ENABLE_PRO = NO
 // Leave off until saving-basket-preview and saving-basket-apply are deployed.
 REASI_ENABLE_SMART_BASKET = NO
 REASI_PRIVACY_POLICY_URL = https:/$()/www.reasiai.com/privacy

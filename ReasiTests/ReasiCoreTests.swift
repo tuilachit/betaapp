@@ -936,6 +936,36 @@ final class ReasiCoreTests: XCTestCase {
         XCTAssertTrue(ReasiConfig.isValidRevenueCatPublicKey("test_example", allowTestStore: true))
     }
 
+    /// A free build never starts RevenueCat, even with a valid key and RevenueCat switched on.
+    func testRevenueCatStaysOffUnlessProIsOn() {
+        func config(pro: Bool) -> ReasiConfig {
+            ReasiConfig(
+                supabaseURL: nil, supabaseAnonKey: "", postHogKey: "",
+                postHogHost: URL(string: "https://us.i.posthog.com")!,
+                revenueCatPublicKey: "appl_example", revenueCatEnabled: true,
+                googleClientID: "", googleURLScheme: "", appleAuthEnabled: false,
+                smartBasketEnabled: false, proEnabled: pro,
+                authRedirectURL: nil, privacyPolicyURL: nil, termsOfServiceURL: nil,
+                debugGuestAuthEnabled: false, debugFixtureFallbackEnabled: false
+            )
+        }
+        XCTAssertFalse(config(pro: false).hasRevenueCat)
+        XCTAssertTrue(config(pro: true).hasRevenueCat)
+    }
+
+    /// The release build ships free: Pro is off in every build configuration.
+    func testReleaseBuildShipsWithProOff() throws {
+        let project = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Reasi.xcodeproj/project.pbxproj")
+        let text = try String(contentsOf: project, encoding: .utf8)
+        let values = text.components(separatedBy: "\n")
+            .filter { $0.contains("REASI_ENABLE_PRO =") }
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        XCTAssertFalse(values.isEmpty)
+        XCTAssertEqual(Set(values), ["REASI_ENABLE_PRO = NO;"])
+    }
+
     func testBasketPriceSummarySeparatesCheckedBasketFromPlannedCoverage() {
         let items = [
             ShoppingListItem(
@@ -1502,6 +1532,7 @@ private extension ReasiConfig {
         googleURLScheme: "",
         appleAuthEnabled: false,
         smartBasketEnabled: false,
+        proEnabled: false,
         authRedirectURL: nil,
         privacyPolicyURL: nil,
         termsOfServiceURL: nil,

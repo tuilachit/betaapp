@@ -679,28 +679,30 @@ struct OnboardingPlaceholderView: View {
         VStack(alignment: .leading, spacing: ReasiSpacing.s5) {
             onboardingHeading(
                 eyebrow: "Help build your route",
-                title: "Get 3 days of Reasi Pro"
+                title: supabase.config.proEnabled ? "Get 3 days of Reasi Pro" : "Shop in aisle order"
             )
 
             Text("Photograph your store's aisle guide to get your list in aisle order.")
                 .font(ReasiTypography.body)
                 .foregroundStyle(Color.reasi.textMuted)
 
-            VStack(alignment: .leading, spacing: ReasiSpacing.s3) {
-                HStack(spacing: ReasiSpacing.s3) {
-                    Image(systemName: "camera.viewfinder")
-                        .font(.system(size: 21, weight: .semibold))
-                        .foregroundStyle(Color.reasi.text)
-                    Text("No payment. No auto-renewal.")
-                        .font(ReasiTypography.headline)
-                        .foregroundStyle(Color.reasi.text)
+            if supabase.config.proEnabled {
+                VStack(alignment: .leading, spacing: ReasiSpacing.s3) {
+                    HStack(spacing: ReasiSpacing.s3) {
+                        Image(systemName: "camera.viewfinder")
+                            .font(.system(size: 21, weight: .semibold))
+                            .foregroundStyle(Color.reasi.text)
+                        Text("No payment. No auto-renewal.")
+                            .font(ReasiTypography.headline)
+                            .foregroundStyle(Color.reasi.text)
+                    }
+                    Text("One reward per account. Your photo is checked before the preview starts.")
+                        .font(ReasiTypography.callout)
+                        .foregroundStyle(Color.reasi.muted)
                 }
-                Text("One reward per account. Your photo is checked before the preview starts.")
-                    .font(ReasiTypography.callout)
-                    .foregroundStyle(Color.reasi.muted)
+                .padding(ReasiSpacing.s4)
+                .background(Color.reasi.surface, in: RoundedRectangle(cornerRadius: ReasiRadius.lg, style: .continuous))
             }
-            .padding(ReasiSpacing.s4)
-            .background(Color.reasi.surface, in: RoundedRectangle(cornerRadius: ReasiRadius.lg, style: .continuous))
 
             VStack(alignment: .leading, spacing: ReasiSpacing.s2) {
                 Text("What to photograph")
@@ -1234,6 +1236,17 @@ struct OnboardingPlaceholderView: View {
             )
             guard completed else { return }
 
+            guard supabase.config.proEnabled else {
+                // A free build plans the first week straight away.
+                coreLoop.startWeekPlanGeneration(
+                    store: appState.selectedStore,
+                    supabase: supabase,
+                    analytics: analytics,
+                    appState: appState,
+                    network: network
+                )
+                return
+            }
             coreLoop.presentPaywall(
                 message: "Reasi Pro is required to create your first plan. Start your 3-day free trial to continue.",
                 trigger: .onboarding

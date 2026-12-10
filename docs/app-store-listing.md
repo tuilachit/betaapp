@@ -41,9 +41,6 @@ Finish a shop and Reasi keeps the total. See this week against your target, wher
 HONEST ABOUT PRICES
 Reasi shows when prices were last checked. Prices are estimates and can differ in store.
 
-Reasi Pro
-Plan generation needs a Reasi Pro subscription: weekly, monthly (with a 3-day free trial) or annual (with a 14-day free trial). Payment is charged to your Apple ID at confirmation of purchase. The subscription renews automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel it in your App Store account settings.
-
 Terms: https://www.reasiai.com/terms
 Privacy: https://www.reasiai.com/privacy
 
@@ -64,10 +61,9 @@ First release.
 
 > Reasi plans a week of dinners around a grocery budget and builds a shopping list matched to Coles products.
 >
-> 1. Sign in with the provided account, or create one with Sign in with Apple or email.
-> 2. Reasi Pro is required to generate a plan. Use the monthly plan's 3-day free trial with a Sandbox Apple ID.
-> 3. Tap Create a plan, then Create plan. A week takes about a minute to generate.
-> 4. Open List, tick a few items, and swipe "Swipe to finish". The shop then appears in Spend.
+> 1. Sign in with the provided account, or create one with Sign in with Apple or email. Reasi 1.0 is free: there are no in-app purchases.
+> 2. Tap Create a plan, then Create plan. A week can take up to five minutes to generate; Home shows "Building seven dinners" while it works.
+> 3. Open List, tick a few items, and swipe "Swipe to finish". The shop then appears in Spend.
 >
 > Account deletion: tap the profile button (top right), scroll to the bottom and tap Delete account.
 > Prices are estimates from Coles online and show the date they were last checked.
@@ -83,13 +79,12 @@ Tracking: **No.** Reasi doesn't link data with third-party data for advertising 
 | Contact info: email address | Yes | Yes | App functionality | Email or Google sign-in, Apple relay address (Supabase Auth) |
 | Contact info: name | Yes | Yes | App functionality | First-login name from Sign in with Apple |
 | Identifiers: user ID | Yes | Yes | App functionality, analytics | Supabase user ID, PostHog `identify` |
-| Purchases: purchase history | Yes | Yes | App functionality | RevenueCat entitlement `reasi_pro` |
 | User content: photos | Yes | Yes | App functionality | List, product and aisle-guide photos uploaded for reading |
 | User content: other | Yes | Yes | App functionality | Preferences, budget, plans, shopping lists, assistant messages |
 | Usage data: product interaction | Yes | Yes | Analytics | 69 PostHog events, e.g. onboarding steps and plan created |
 | Financial info: other | Yes | Yes | App functionality | Grocery spend totals and the confirmed checkout totals you enter |
 
-Not collected: location, contacts, health, browsing history, search history outside the app, sensitive info, and crash data from a third party.
+Not collected: purchases (1.0 is free and never starts RevenueCat; add "Purchases: purchase history" back when Reasi Pro launches), location, contacts, health, browsing history, search history outside the app, sensitive info, and crash data from a third party.
 
 Check one thing before you submit: if PostHog session replay or autocapture is switched on in the PostHog project, add "Usage data: other usage data". The app code only sends named events.
 

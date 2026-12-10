@@ -915,6 +915,14 @@ final class CoreLoopStore {
             )
             if let serviceError = error as? ReasiServiceError,
                case .reasiProRequired = serviceError {
+                guard supabase.config.proEnabled else {
+                    // A free build has nothing to sell, so never show the paywall. The server
+                    // asking for Pro here means its REASI_PRO_ENABLED is on while this build's is off.
+                    clearPendingGeneration()
+                    generationState = .failed("Plans can't be created right now. Please try again later.")
+                    ReasiHaptics.warning()
+                    return
+                }
                 clearPendingGeneration()
                 generationState = .idle
                 presentPaywall(message: message, trigger: .generationRequired)

@@ -43,7 +43,7 @@ struct ProfileView: View {
             }
             .listRowBackground(Color.reasi.surface)
 
-            if supabase.isSignedIn {
+            if supabase.isSignedIn && supabase.config.proEnabled {
                 subscriptionSection
             }
 

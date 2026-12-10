@@ -17,6 +17,7 @@ struct ReasiProPaywallView: View {
     @State private var isRefreshingAccess = false
     @State private var showingExitView = false
     @State private var showingDetailsSheet = false
+    @ScaledMetric(relativeTo: .headline) private var trialDotInset: CGFloat = 6
 
     var body: some View {
         Group {
@@ -115,6 +116,7 @@ struct ReasiProPaywallView: View {
             Text(paywallHeadline)
                 .font(ReasiTypography.title2)
                 .foregroundStyle(Color.reasi.text)
+                .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -147,25 +149,14 @@ struct ReasiProPaywallView: View {
         if let selectedOption,
            let trialText = selectedOption.trialText {
             let duration = trialText.replacingOccurrences(of: " free", with: "")
-            HStack(alignment: .top, spacing: ReasiSpacing.s3) {
-                VStack(spacing: 0) {
-                    Circle()
-                        .fill(Color.reasi.success)
-                        .frame(width: 10, height: 10)
-                    Rectangle()
-                        .fill(Color.reasi.borderStrong)
-                        .frame(width: 2, height: 30)
-                    Circle()
-                        .fill(Color.reasi.text)
-                        .frame(width: 10, height: 10)
-                }
-                VStack(alignment: .leading, spacing: ReasiSpacing.s4) {
-                    trialStep(title: "Today", detail: "Full Pro access starts")
-                    trialStep(
-                        title: "In \(duration)",
-                        detail: "Billing begins at \(selectedOption.localizedPrice) \(selectedOption.kind.billingLabel)"
-                    )
-                }
+            VStack(alignment: .leading, spacing: 0) {
+                trialStep(title: "Today", detail: "Full Pro access starts", dot: Color.reasi.success, isFirst: true)
+                trialStep(
+                    title: "In \(duration)",
+                    detail: "Billing begins at \(selectedOption.localizedPrice) \(selectedOption.kind.billingLabel)",
+                    dot: Color.reasi.text,
+                    isFirst: false
+                )
             }
             .padding(.horizontal, ReasiSpacing.s2)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -177,15 +168,34 @@ struct ReasiProPaywallView: View {
         }
     }
 
-    private func trialStep(title: String, detail: String) -> some View {
-        VStack(alignment: .leading, spacing: ReasiSpacing.s1) {
-            Text(title)
-                .font(ReasiTypography.headline)
-                .foregroundStyle(Color.reasi.text)
-            Text(detail)
-                .font(ReasiTypography.callout)
-                .foregroundStyle(Color.reasi.textMuted)
+    // Each step carries its own dot, so the dot stays beside its title at any text size.
+    private func trialStep(title: String, detail: String, dot: Color, isFirst: Bool) -> some View {
+        HStack(alignment: .top, spacing: ReasiSpacing.s3) {
+            VStack(spacing: 0) {
+                Rectangle()
+                    .fill(isFirst ? Color.clear : Color.reasi.borderStrong)
+                    .frame(width: 2, height: trialDotInset)
+                Circle()
+                    .fill(dot)
+                    .frame(width: 10, height: 10)
+                if isFirst {
+                    Rectangle()
+                        .fill(Color.reasi.borderStrong)
+                        .frame(width: 2)
+                        .frame(maxHeight: .infinity)
+                }
+            }
+            VStack(alignment: .leading, spacing: ReasiSpacing.s1) {
+                Text(title)
+                    .font(ReasiTypography.headline)
+                    .foregroundStyle(Color.reasi.text)
+                Text(detail)
+                    .font(ReasiTypography.callout)
+                    .foregroundStyle(Color.reasi.textMuted)
+            }
+            .padding(.bottom, isFirst ? ReasiSpacing.s4 : 0)
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var exitView: some View {
